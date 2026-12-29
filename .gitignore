@@ -1,0 +1,21 @@
+# PlatformIO & IDE build artifacts
+.pio/
+.vscode/
+*.elf
+*.bin
+*.map
+*.o
+*.d
+
+# Python & ROS 2 runtime artifacts
+__pycache__/
+*.py[cod]
+*.tmp
+.DS_Store
+
+# Avoid pushing duplicate copies of test projects already inside "Code test/"
+/INA219_test/
+/runlidar/
+/Tesetencoder/
+/test_imu/
+/Testmicroros/

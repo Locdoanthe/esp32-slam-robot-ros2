@@ -1,0 +1,403 @@
+<?xml version="1.0"?>
+<!--
+================================================================================
+  2WD SLAM ROBOT (xeslam_robot) - MASTER URDF & MECHANICAL CODING REFERENCE
+  Generated from final CAD: C:\solicraf\xeslam_pro_assembled.sc
+  ROS 2 Standard (REP-103): +X Forward | +Y Left | +Z Up | Units: meters, rad, kg
+================================================================================
+
+  [A] QUY UOC HE TRUC & NHAN DIEN TRAI / PHAI TREN XE THAT
+  ========================================================
+  * +X (TIEN) : Huong ve phia man hinh LCD mat truoc va banh bi xoay CY-15A.
+  * -X (LUI)  : Phia 2 banh xe chu dong (motor JGB37-520).
+  * +Y (TRAI) : Phia thanh xe co CONG TAC NGUON KCD11 va LO CAM JACK DC.
+                (Chu y: trong file CAD cu dat ten la "khungbanhxe_phai", nhung
+                 nhin tu sau xe ve phia truoc theo REP-103 thi day la BANH TRAI!)
+  * -Y (PHAI) : Phia thanh xe co LO ANTEN SMA 13mm cua mach RF E01-2G4M27D.
+  * +Z (LEN)  : Huong thang tu mat dat len dinh YDLIDAR X2.
+
+  * Goc toa do trong CAD sang base_link (m) [3 BANH DONG PHANG TAI Z_cad = -68.08 mm nho dem_cy15a 4.08mm]:
+      2 banh chu dong o muc thap nhat (6h, Z_cad_dat = -68.08 mm) + mieng dem roi dem_cy15a day 4.08 mm
+      kep giua day than xe (Z=-43) va CY-15A -> day bi CY-15A cung o dung Z_cad = -68.08 mm (lech 0.00 mm!).
+      Goc base_link dat tai TAM TRUC NOI 2 BANH CHU DONG:
+      (X_cad = 31.90 mm, Y_cad = -65.00 mm, Z_cad = -35.58 mm; mat dat Z_cad = -68.08 mm)
+      Cong thuc quy doi:
+        x = (X_cad - 31.90) / 1000.0
+        y = (Y_cad + 65.00) / 1000.0
+        z = (Z_cad + 35.58) / 1000.0
+
+  [B] BANG TONG HOP TOA DO CO KHI CAC LINK (DUNG CHO TF, SLAM, NAV2)
+  ==================================================================
+  1. base_footprint : (0.0000,  0.0000,  0.0000) tren mat dat.
+  2. base_link      : xyz = (0.0000,  0.0000, +0.0325) so voi base_footprint
+                      (dung bang ban kinh banh xe R = 32.5 mm).
+  3. Kich thuoc bao ngoai (dung khai bao Nav2 footprint / collision):
+     * Vo nhua (thanxe_pro + napxe_pro):
+         Dai X = 0.2060 m (tu x = -0.0349 m phia sau den x = +0.1711 m phia truoc,
+                           tinh ca vien visor LCD x_max = +0.1726 m)
+         Rong Y = 0.1360 m (y = -0.0680 m .. +0.0680 m; tinh ca ve banh = +-0.0700 m)
+         Cao  Z = 0.0860 m (day than Z_cad = -43 mm -> z = -0.00742 m, cach dat 25.08 mm;
+                            mat tren nap Z_cad = +43 mm -> z = +0.07858 m, cach dat 111.08 mm)
+     * Be rong phu bi tinh ca 2 lop xe:
+         Y = -0.1043 m .. +0.1043 m (tong be ngang = 0.2086 m)
+     * Nav2 footprint polygon goi y (tinh tu base_link, bao tron ca banh & visor LCD):
+         footprint: "[[0.175, 0.106], [0.175, -0.106], [-0.036, -0.106], [-0.036, 0.106]]"
+         (hoac robot_radius: 0.205 m)
+  4. left_wheel_link  (Banh TRAI, phia cong tac KCD11 + jack DC):
+     * xyz = (0.0000, +0.0898, 0.0000) so voi base_link | rpy = (0, 0, 0) | axis = (0, 1, 0)
+     * Ban kinh R = 0.0325 m (duong kinh 65.0 mm), be day lop = 0.0290 m
+  5. right_wheel_link (Banh PHAI, phia lo anten SMA):
+     * xyz = (0.0000, -0.0898, 0.0000) so voi base_link | rpy = (0, 0, 0) | axis = (0, 1, 0)
+     * Khoang cach tam-den-tam 2 banh (wheel_separation): L = 0.1796 m (179.6 mm)
+  6. caster_wheel_link (Banh bi xoay CY-15A phia truoc + mieng dem in 3D dem_cy15a day 4.08 mm):
+     * Lap theo thu tu tu tren xuong: day than xe (3 mm) -> dem_cy15a (4.08 mm) -> mat bich CY-15A (1 mm).
+     * Bat xuyen 2 bulong M3x14 hoac M3x16 + dai oc (2 lo D=3.3 mm tai (165,-45) va (165,-85)).
+     * Tam vien bi thep D = 15.88 mm (R = 0.00794 m): xyz = (+0.1331, 0.0000, -0.02456) -> day bi z = -0.0325 m (bang 2 banh sau!).
+  7. imu_link (MPU6050 / GY-521 - LAT UP BEN DUOI NAP XE napxe_pro):
+     * Vi tri tam chip IC so voi base_link:
+         xyz = (0.0681, 0.0000, 0.07343)  [cach mat dat: 0.07343 + 0.0325 = 0.10593 m]
+         (Chinh xac CAD: X_cad = 100.0 mm, Y_cad = -65.55 mm ~ 0, Z_cad = 37.85 mm;
+          lung PCB ap sat mat duoi nap Z_cad = 40.0 mm, linh kien cao nhat xuong Z_cad = 36.3 mm,
+          cach dinh hop pin Machtx Z_cad = 32.41 mm mot khoang an toan 3.89 mm;
+          2 lo oc M3 taro D=2.8 mm tai X_cad = 94.8 mm, Y_cad = -72.62 va -57.38 mm).
+     * Huong xoay so voi base_link:
+         rpy = (0.0, 3.14159265, 0.0)     [xoay PITCH = 180 do]
+         Giai thich truc GY-521 khi lat up (hang 8 chan cam quay ve +X_xe, chip up xuong -Z_xe):
+           +X_imu = -X_xe (chi ve phia 2 lo bat oc / duoi xe)
+           +Y_imu = +Y_xe (tu chan INT -> VCC chi sang ben TRAI xe)
+           +Z_imu = -Z_xe (vuong goc mat chip, chi thang XUONG DAT)
+  8. laser_frame (YDLIDAR X2 - dat tren dinh napxe_pro tai Z_cad = 43.0 mm):
+     * Vi tri tam truc quay & mat phang tia quet so voi base_link:
+         xyz = (0.0681, 0.0000, 0.1190)   [cach mat dat: 0.1190 + 0.0325 = 0.1515 m]
+         (3 lo bat chan YDLIDAR M3 D=3.3 mm tai: (64.7, -65), (136, -83), (136, -47);
+          dau xoay D = 60.5 mm, Z_cad = 76.65 .. 93.65 mm, cua so quang ~Z_cad = 83.4 mm +- 2 mm).
+     * Huong xoay:
+         rpy = (0.0, 0.0, 0.0)            [kiem tra tia 0 do tren RViz2, xem muc E ben duoi!]
+
+  [C] THONG SO DONG CO, ENCODER & CONG THUC CODE ODOMETRY (/odom)
+  ===============================================================
+  * Model dong co      : JGB37-520, DC 12V, chieu dai hop so L = 24 mm
+  * Toc do             : 110 RPM (khong tai ~0.37 m/s) | 85 RPM (co tai dinh muc ~0.29 m/s)
+  * Mo-men & Dong dien : Dinh muc 10.0 kg.cm (max 15.0 kg.cm) | Dong <= 1.0 A (ket truc 2.3 A)
+  * Encoder goc        : 11 xung / 1 vong rotor motor (11 PPR - KHONG PHAI ty so truyen!)
+  * Ty so truyen       : 90 (1:90)
+  * So xung / 1 vong banh xe (ticks_per_rev):
+      + Che do x1 (1 kenh, 1 canh)          : 11 * 90     = 990  xung/vong
+      + Che do x2 (1 kenh, 2 canh)          : 11 * 2 * 90 = 1980 xung/vong
+      + Che do x4 (2 kenh A/B, STM32 TI12)  : 11 * 4 * 90 = 3960 xung/vong
+  * So do 6 day mau JGB37-520:
+      + Do (Red)       : Nguon motor +     (dao voi Trang de doi chieu quay)
+      + Trang (White)  : Nguon motor -
+      + Xanh duong     : Nguon encoder +   (3.3V hoac 5V)
+      + Den (Black)    : Nguon encoder GND
+      + Vang (Yellow)  : Xung Encoder kenh A
+      + Xanh la (Green): Xung Encoder kenh B
+  * Cong thuc tinh Odometry vi sai trong Firmware / Node ROS 2 (chu ky dt giay):
+      R = 0.0325 (m),  L = 0.1796 (m),  C = 2 * pi * R = 0.2042035 (m)
+      (Nho dao dau xung 1 ben motor trong code sao cho khi xe TIEN, ca 2 ben deu > 0!)
+      d_left   = (delta_ticks_left  / ticks_per_rev) * C
+      d_right  = (delta_ticks_right / ticks_per_rev) * C
+      d_center = (d_right + d_left) * 0.5
+      d_theta  = (d_right - d_left) / L
+      vx       = d_center / dt
+      vyaw     = d_theta  / dt
+      x       += d_center * cos(theta + d_theta * 0.5)
+      y       += d_center * sin(theta + d_theta * 0.5)
+      theta   += d_theta
+  * Quy trinh hieu chuan thuc te (3 buoc):
+      1) Danh dau phan len banh, xoay tay dung 5 vong, lay tong xung / 5 -> ticks_per_rev that.
+      2) Chay thang dung 1.00 m -> R_moi = R_cu * (1.00 / x_odom).
+      3) Xoay tai cho dung 360 do (6.283185 rad) -> L_moi = L_cu * (yaw_odom / 6.283185).
+  * Yeu cau message nav_msgs/Odometry (topic /odom, 20..50 Hz):
+      header.frame_id = "odom", child_frame_id = "base_footprint"
+      Dien covariance duong cheo > 0 (vd: 0.01 cho x,y,vx; 0.03 cho yaw,vyaw).
+      QUAN TRONG: Neu dung robot_localization (ekf_node), TAT publish TF odom->base_footprint
+      trong node wheel odom de ekf_node la nguon duy nhat phat TF odom->base_footprint!
+
+  [D] THONG SO CODE IMU MPU6050 (/imu/data_raw - sensor_msgs/Imu)
+  ===============================================================
+  * Dia chi I2C: 0x68 (AD0 = GND) hoac 0x69 (AD0 = VCC). Tan so: 50..100 Hz.
+  * header.frame_id = "imu_link"
+  * QUY TAC VANG: Firmware gui du lieu THO theo dung truc X,Y,Z cua chip (da doi ra SI),
+    KHONG TU DAO DAU HAY XOAY TRUC TRONG CODE! TF2 / EKF se tu xoay qua rpy="0 3.14159265 0".
+  * Doi sang don vi SI bat buoc cua ROS 2:
+      + Accel (thang +-2g)     : a_mps2  = (raw_accel / 16384.0) * 9.80665   [m/s^2]
+      + Gyro  (thang +-250d/s) : w_radps = (raw_gyro  / 131.0) * 0.01745329  [rad/s]
+  * Calibrate Gyro Bias: Luc khoi dong, giu xe dung yen 1..2 giay, lay trung binh 300 mau
+    gx, gy, gz lam offset va tru di o moi chu ky doc.
+  * Dau hieu kiem tra nhanh du lieu tho /imu/data_raw khi chip lat up duoi nap:
+      1) Xe dung yen tren san phang         -> linear_acceleration.z  ~ -9.81 m/s^2 (AM!)
+      2) Nang mui xe (phia LCD, +X_xe) 30do -> linear_acceleration.x  ~ -4.90 m/s^2 (AM!)
+      3) Quay xe nguoc chieu kim dong ho    -> angular_velocity.z     < 0           (AM!)
+
+  [E] THONG SO CAU HINH YDLIDAR X2 (/scan - sensor_msgs/LaserScan)
+  ================================================================
+  * Package: ydlidar_ros2_driver (build YDLidar-SDK truoc; nho: sudo usermod -aG dialout $USER)
+  * Cac tham so BAT BUOC cho YDLIDAR X2:
+      port: /dev/ttyUSB0 | frame_id: laser_frame | baudrate: 115200
+      lidar_type: 1 (TYPE_TRIANGLE) | device_type: 0 | sample_rate: 3
+      isSingleChannel: true    (BAT BUOC cho X2, thieu dong nay driver treo khong ket noi!)
+      support_motor_dtr: true  | intensity: false | inverted: true | reversion: false
+      angle_min: -180.0 | angle_max: 180.0 | range_min: 0.10 | range_max: 8.0 | frequency: 7.0
+  * Test huong tia 0 do: Mo RViz2 (Fixed Frame = base_link), gio tay truoc man hinh LCD (+X).
+    Neu diem do hien o phia truoc (+X) la dung; neu bi nguoc ra sau (-X) thi doi
+    reversion: true trong YAML (hoac doi rpy cua laser_joint thanh "0 0 3.14159265").
+
+  [F] CAY TF CHUAN CHO SLAM 2D (slam_toolbox + robot_localization)
+  ================================================================
+  map -> odom                  : do slam_toolbox phat
+  odom -> base_footprint       : do ekf_node (hoac wheel odom neu khong dung EKF) phat
+  base_footprint -> base_link -> {left_wheel_link, right_wheel_link, caster_wheel_link,
+                                  imu_link, laser_frame} : do robot_state_publisher doc URDF phat
+================================================================================
+-->
+<robot name="xeslam_robot">
+
+  <!-- ==================== MATERIALS ==================== -->
+  <material name="charcoal">
+    <color rgba="0.18 0.20 0.24 1.0"/>
+  </material>
+  <material name="navy_lid">
+    <color rgba="0.14 0.26 0.46 1.0"/>
+  </material>
+  <material name="rubber_black">
+    <color rgba="0.12 0.12 0.13 1.0"/>
+  </material>
+  <material name="silver_metal">
+    <color rgba="0.75 0.78 0.82 1.0"/>
+  </material>
+  <material name="lidar_blue">
+    <color rgba="0.12 0.25 0.58 1.0"/>
+  </material>
+  <material name="imu_blue">
+    <color rgba="0.08 0.38 0.78 1.0"/>
+  </material>
+  <material name="lcd_dark">
+    <color rgba="0.06 0.08 0.10 1.0"/>
+  </material>
+
+  <!-- ==================== BASE FOOTPRINT ==================== -->
+  <!-- Ground projection directly below the midpoint of the 2 drive wheels -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_to_base_link" type="fixed">
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+    <!-- Wheel radius = 32.5 mm (0.0325 m) -->
+    <origin xyz="0.0 0.0 0.0325" rpy="0.0 0.0 0.0"/>
+  </joint>
+
+  <!-- ==================== BASE LINK (CHASSIS + LID) ==================== -->
+  <!-- Origin (0,0,0) = midpoint between left & right drive wheel axes -->
+  <link name="base_link">
+    <!-- Main chassis (thanxe_pro: 206 x 136 x 83 mm, Z_cad = -43..+40 mm, axle Z_cad = -35.58 mm) -->
+    <visual name="chassis_visual">
+      <origin xyz="0.0681 0.0 0.03408" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <box size="0.206 0.136 0.083"/>
+      </geometry>
+      <material name="charcoal"/>
+    </visual>
+
+    <!-- Flat top lid (napxe_pro: 206 x 136 x 3 mm, Z_cad = +40..+43 mm) -->
+    <visual name="lid_visual">
+      <origin xyz="0.0681 0.0 0.07708" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <box size="0.206 0.136 0.003"/>
+      </geometry>
+      <material name="navy_lid"/>
+    </visual>
+
+    <!-- Front LCD screen indicator (marks +X forward direction in RViz2) -->
+    <visual name="lcd_visual">
+      <origin xyz="0.1718 0.0 0.03558" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <box size="0.003 0.070 0.050"/>
+      </geometry>
+      <material name="lcd_dark"/>
+    </visual>
+
+    <collision name="chassis_collision">
+      <origin xyz="0.0681 0.0 0.03558" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <box size="0.206 0.136 0.086"/>
+      </geometry>
+    </collision>
+
+    <!-- Estimated total chassis + battery + electronics mass = 1.20 kg -->
+    <inertial>
+      <origin xyz="0.0681 0.0 0.03558" rpy="0.0 0.0 0.0"/>
+      <mass value="1.20"/>
+      <inertia ixx="0.00259" ixy="0.0" ixz="0.0"
+               iyy="0.00498" iyz="0.0"
+               izz="0.00609"/>
+    </inertial>
+  </link>
+
+  <!-- ==================== LEFT DRIVE WHEEL (+Y, KCD11 + DC JACK SIDE) ==================== -->
+  <link name="left_wheel_link">
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="1.57079632679 0.0 0.0"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.029"/>
+      </geometry>
+      <material name="rubber_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="1.57079632679 0.0 0.0"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.029"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0" rpy="1.57079632679 0.0 0.0"/>
+      <mass value="0.08"/>
+      <inertia ixx="0.0000267" ixy="0.0" ixz="0.0"
+               iyy="0.0000267" iyz="0.0"
+               izz="0.0000423"/>
+    </inertial>
+  </link>
+
+  <joint name="left_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="left_wheel_link"/>
+    <!-- Half of wheel_separation (0.1796 / 2 = +0.0898 m) -->
+    <origin xyz="0.0 0.0898 0.0" rpy="0.0 0.0 0.0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- ==================== RIGHT DRIVE WHEEL (-Y, SMA ANTENNA SIDE) ==================== -->
+  <link name="right_wheel_link">
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="1.57079632679 0.0 0.0"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.029"/>
+      </geometry>
+      <material name="rubber_black"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="1.57079632679 0.0 0.0"/>
+      <geometry>
+        <cylinder radius="0.0325" length="0.029"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0" rpy="1.57079632679 0.0 0.0"/>
+      <mass value="0.08"/>
+      <inertia ixx="0.0000267" ixy="0.0" ixz="0.0"
+               iyy="0.0000267" iyz="0.0"
+               izz="0.0000423"/>
+    </inertial>
+  </link>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <parent link="base_link"/>
+    <child link="right_wheel_link"/>
+    <!-- Half of wheel_separation (-0.1796 / 2 = -0.0898 m) -->
+    <origin xyz="0.0 -0.0898 0.0" rpy="0.0 0.0 0.0"/>
+    <axis xyz="0 1 0"/>
+  </joint>
+
+  <!-- ==================== FRONT CASTER BALL (CY-15A) ==================== -->
+  <link name="caster_wheel_link">
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <sphere radius="0.00794"/>
+      </geometry>
+      <material name="silver_metal"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <sphere radius="0.00794"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <mass value="0.04"/>
+      <inertia ixx="0.0000010" ixy="0.0" ixz="0.0"
+               iyy="0.0000010" iyz="0.0"
+               izz="0.0000010"/>
+    </inertial>
+  </link>
+
+  <joint name="caster_wheel_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="caster_wheel_link"/>
+    <!--
+      CY-15A with 4.08 mm 3D-printed spacer dem_cy15a.stl; ball bottom = Z_cad -68.08 mm (0.00 mm level!).
+      Ball D = 15.88 mm (R = 0.00794 m), center Z = -60.14 + 35.58 = -24.56 mm = -0.02456 m.
+    -->
+    <origin xyz="0.1331 0.0 -0.02456" rpy="0.0 0.0 0.0"/>
+  </joint>
+
+  <!-- ==================== IMU (MPU6050 - INVERTED UNDER LID) ==================== -->
+  <link name="imu_link">
+    <visual>
+      <!-- GY-521 PCB: 16 mm along X_imu, 21 mm along Y_imu -->
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <box size="0.016 0.021 0.003"/>
+      </geometry>
+      <material name="imu_blue"/>
+    </visual>
+    <inertial>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <mass value="0.005"/>
+      <inertia ixx="0.0000001" ixy="0.0" ixz="0.0"
+               iyy="0.0000001" iyz="0.0"
+               izz="0.0000002"/>
+    </inertial>
+  </link>
+
+  <joint name="imu_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="imu_link"/>
+    <!--
+      Mounted UPSIDE-DOWN underneath napxe_pro (PCB back flush at Z_cad = 40.0 mm, chip facing DOWN -Z),
+      8-pin header facing +X_robot, 2 mounting holes at (94.8, -72.62 / -57.38).
+      Chip IC center: X = 100.0 - 31.9 = +0.0681 m, Y ~ 0.0 m (-0.55 mm), Z = 37.85 + 35.58 = +0.07343 m
+      PITCH = 180 deg (pi = 3.14159265 rad):
+        +X_imu = -X_robot | +Y_imu = +Y_robot | +Z_imu = -Z_robot
+    -->
+    <origin xyz="0.0681 0.0 0.07343" rpy="0.0 3.14159265 0.0"/>
+  </joint>
+
+  <!-- ==================== LIDAR (YDLIDAR X2) ==================== -->
+  <link name="laser_frame">
+    <visual>
+      <!-- Rotating blue head: D = 60.5 mm, Z_cad = 76.65..93.65 mm -->
+      <origin xyz="0.0 0.0 0.00175" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <cylinder radius="0.03025" length="0.017"/>
+      </geometry>
+      <material name="lidar_blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 -0.005" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <cylinder radius="0.0305" length="0.032"/>
+      </geometry>
+    </collision>
+    <inertial>
+      <origin xyz="0.0 0.0 -0.005" rpy="0.0 0.0 0.0"/>
+      <mass value="0.12"/>
+      <inertia ixx="0.000033" ixy="0.0" ixz="0.0"
+               iyy="0.000033" iyz="0.0"
+               izz="0.000047"/>
+    </inertial>
+  </link>
+
+  <joint name="laser_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="laser_frame"/>
+    <!--
+      YDLIDAR X2 optical scan plane (ground = Z_cad -68.08 mm with dem_cy15a 4.08mm spacer, axle = -35.58 mm):
+      Axis X = 100.0 - 31.9 = +0.0681 m, Y = 0.0 m, Z = 83.4 + 35.58 = +0.1190 m (151.5 mm above ground).
+      Verify 0-deg ray direction in RViz2; if pointing backward, set yaw = 3.14159265 or reversion: true.
+    -->
+    <origin xyz="0.0681 0.0 0.1190" rpy="0.0 0.0 0.0"/>
+  </joint>
+
+</robot>
