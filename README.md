@@ -2,16 +2,22 @@
 
 Dự án chế tạo **Robot tự hành SLAM 2D & Navigation (Nav2)** chi phí thấp chạy **không cần Raspberry Pi trên xe**: toàn bộ tầng điều khiển động cơ, cảm biến, màn hình trạng thái và giao diện cấu hình chạy trên **1 chip ESP32 DOIT DevKit V1**, truyền dữ liệu không dây qua **Wi-Fi UDP (micro-ROS)** về máy tính Ubuntu (ROS 2 Humble) để vẽ bản đồ (`slam_toolbox`) và tự hành tránh vật cản (`Nav2`).
 
+### Hình ảnh thực tế Robot & Giao diện Web Dashboard
+| Robot hoàn thiện thực tế (In 3D + YDLIDAR X2) | Mặt trước màn hình TFT 2.8" Dashboard | Web Dashboard & Radar LiDAR 2D trực tiếp |
+| :---: | :---: | :---: |
+| ![Robot thực tế góc 3/4](images/real_robot/robot_real_iso.jpg) | ![Mặt trước màn TFT 2.8 inch](images/real_robot/robot_real_front_tft.jpg) | ![Web Dashboard và Radar LiDAR](images/real_robot/web_dashboard_radar.jpg) |
+
 ---
 
 ## Mục lục
 1. [Kiến trúc tổng thể & Nguyên lý hoạt động](#1-kiến-trúc-tổng-thể--nguyên-lý-hoạt-động)
 2. [Danh sách linh kiện (BOM) & Thông số cơ khí](#2-danh-sách-linh-kiện-bom--thông-số-cơ-khí)
-3. [Sơ đồ nguyên lý & Hướng dẫn đấu nối chi tiết](#3-sơ-đồ-nguyên-lý--hướng-dẫn-đấu-nối-chi-tiết)
-4. [Mô tả chi tiết các chức năng](#4-mô-tả-chi-tiết-các-chức-năng)
-5. [Cấu trúc thư mục & Code test từng chức năng](#5-cấu-trúc-thư-mục--code-test-từng-chức-năng)
-6. [Hướng dẫn cài đặt & Chạy từng bước (từ A → Z)](#6-hướng-dẫn-cài-đặt--chạy-từng-bước-từ-a--z)
-7. [Tài liệu tham khảo](#7-tài-liệu-tham-khảo)
+3. [Thiết kế Cơ khí 3D (CAD / STEP / STL) & Mạch PCB (Altium)](#3-thiết-kế-cơ-khí-3d-cad--step--stl--mạch-pcb-altium)
+4. [Sơ đồ nguyên lý & Hướng dẫn đấu nối chi tiết](#4-sơ-đồ-nguyên-lý--hướng-dẫn-đấu-nối-chi-tiết)
+5. [Mô tả chi tiết các chức năng](#5-mô-tả-chi-tiết-các-chức-năng)
+6. [Cấu trúc thư mục & Code test từng chức năng](#6-cấu-trúc-thư-mục--code-test-từng-chức-năng)
+7. [Hướng dẫn cài đặt & Chạy từng bước (từ A → Z)](#7-hướng-dẫn-cài-đặt--chạy-từng-bước-từ-a--z)
+8. [Tài liệu tham khảo](#8-tài-liệu-tham-khảo)
 
 ---
 
@@ -88,13 +94,47 @@ flowchart LR
 
 ---
 
-## 3. Sơ đồ nguyên lý & Hướng dẫn đấu nối chi tiết
+## 3. Thiết kế Cơ khí 3D (CAD / STEP / STL) & Mạch PCB (Altium)
+
+### 3.1. Cơ khí 3D (`hardware/mechanical/`)
+Toàn bộ phần cơ khí được tách rõ thành 3 thư mục riêng phục vụ thiết kế, trao đổi 3D và gia công in 3D:
+- **File thiết kế gốc SolidCraft (`.sc`):** [`hardware/mechanical/design_solidcraft/`](hardware/mechanical/design_solidcraft/) — gồm `thanxe_pro.sc`, `napxe_pro.sc`, `vo_rx_pro.sc`, `dem_cy15a.sc` và bản lắp ráp hoàn chỉnh `xeslam_pro_assembled.sc`.
+- **File 3D chuẩn trung gian (`.STEP`):** [`hardware/mechanical/step/`](hardware/mechanical/step/) — chia riêng chi tiết vỏ in 3D ([`parts_3d_printed/`](hardware/mechanical/step/parts_3d_printed/)), linh kiện 3D lắp ráp ([`components/`](hardware/mechanical/step/components/)) và file lắp ráp tổng `xeslam_pro_assembled.STEP`.
+- **File gia công in 3D (`.stl`):** [`hardware/mechanical/fabrication_stl/`](hardware/mechanical/fabrication_stl/) — sẵn sàng nạp vào Slicer (in không cần support ở các mặt đáy phẳng):
+  - `thanxe_pro.stl` — Thân xe (đáy phẳng, bo góc trong `R_in = 8 mm` đồng bộ `R_out = 10 mm` đảm bảo góc dày `3.4 mm`, lỗ LCD `0.15 mm/bên`, lỗ `KCD11` `13.8 × 9.1 mm`, lỗ jack DC `Ø15 mm`, lỗ SMA `Ø13 mm`).
+  - `napxe_pro.stl` — Nắp xe phẳng (gờ định vị `0.10 mm/bên`, 3 lỗ `YDLIDAR X2` `Ø3.3 mm`, 2 lỗ taro `Ø2.8 mm` gắn `MPU6050` lật úp bên dưới nắp).
+  - `vo_rx_pro.stl` — Vỏ bảo vệ mạch thu RC `RX` (dung sai `0.15 mm/bên`, tháo rời/thay thế độc lập).
+  - `dem_cy15a.stl` — Miếng độn bánh bi xoay `CY-15A` dày `4.08 mm` (cân bằng 3 bánh đồng phẳng tuyệt đối `0.00 mm`, bắt xuyên bằng 2 bulông `M3×14` hoặc `M3×16 mm`).
+
+| Lắp ráp tổng thể 3D (Mặt trước & cổng kết nối) | Chế độ xuyên thấu nội thất (Mainboard, Pin, Motor, IMU) |
+| :---: | :---: |
+| ![CAD tổng thể góc 3/4](images/mechanical_cad/robot_cad_iso_front.png) | ![CAD xuyên thấu nội thất](images/mechanical_cad/robot_cad_iso_xray.png) |
+
+| Mặt hông trực giao (3 bánh đồng phẳng với miếng độn `dem_cy15a`) | Chi tiết thân xe in 3D (`thanxe_pro`) |
+| :---: | :---: |
+| ![Mặt hông trực giao 3 bánh đồng phẳng](images/mechanical_cad/robot_cad_side_leveled.png) | ![Thân xe in 3D thanxe_pro](images/mechanical_cad/chassis_3d_printed_iso.png) |
+
+### 3.2. Mạch điện tử PCB (`hardware/pcb/`)
+- **Project Altium Designer gốc:** [`hardware/pcb/altium_project/`](hardware/pcb/altium_project/) — đầy đủ `.PrjPcb`, `.SchDoc`, `.PcbDoc`, `.OutJob` và thư viện tự tạo (`thuvienslam.SchLib`, `thuvienslam.PcbLib`).
+- **Báo cáo & đầu ra kiểm tra:** [`hardware/pcb/outputs/`](hardware/pcb/outputs/) (Design Rule Check `.html`/`.drc`, Netlist `.NET`) cùng mô hình 3D mạch [`Machtx.step`](hardware/mechanical/step/components/Machtx.step) và sơ đồ nguyên lý [`Slam robot ros2.pdf`](Slam%20robot%20ros2.pdf).
+
+| PCB 3D góc phối cảnh (ESP32, khay pin 3S, INA219, Headers) | PCB 3D mặt trên (Top View) |
+| :---: | :---: |
+| ![PCB 3D góc nghiêng](images/pcb/pcb_3d_iso.png) | ![PCB 3D mặt trên](images/pcb/pcb_3d_top.png) |
+
+| PCB 3D mặt dưới (BMS 3S 20A, Buck 5V, LDO 3.3V, 2× DRV8870) | PCB 3D mặt cắt ngang (Side Profile) |
+| :---: | :---: |
+| ![PCB 3D mặt dưới](images/pcb/pcb_3d_bottom.png) | ![PCB 3D mặt bên](images/pcb/pcb_3d_front.png) |
+
+---
+
+## 4. Sơ đồ nguyên lý & Hướng dẫn đấu nối chi tiết
 
 > File sơ đồ nguyên lý đầy đủ nằm trong repo:
 > - Mạch chính Robot: [`Slam robot ros2.pdf`](Slam%20robot%20ros2.pdf)
 > - Mạch thu sóng RC (STM32 + RF 2.4GHz xuất PWM/PPM/SBUS): [`RX.pdf`](RX.pdf)
 
-### 3.1. Bảng đấu nối chân ESP32 DOIT DevKit V1
+### 4.1. Bảng đấu nối chân ESP32 DOIT DevKit V1
 
 | Khối phần cứng | Tín hiệu / Chân linh kiện | Chân ESP32 | Ghi chú kỹ thuật |
 |---|---|---:|---|
@@ -109,7 +149,7 @@ flowchart LR
 | **TFT 2.8" ST7789** (Điều khiển) | `CS` / `RST` / `DC` | **`GPIO5`** / **`GPIO21`** / **`GPIO22`** | Gắn ngược 180° trên mặt trước xe (`setRotation(3)`) |
 | **Mạch thu RC** (`RX.pdf`) | `SBUS2` (tín hiệu đã đảo qua `2SC1815`) | **`GPIO16 (RX2)`** | UART1 RX `100000 baud 8E2`, `rx_invert = true`, có `INPUT_PULLDOWN` |
 
-### 3.2. Sơ đồ 6 dây màu động cơ JGB37-520
+### 4.2. Sơ đồ 6 dây màu động cơ JGB37-520
 | Màu dây | Chức năng | Đấu nối |
 |---|---|---|
 | **Đỏ (Red)** | Nguồn motor `+` | `OUT1` / `OUT2` của `DRV8870` |
@@ -126,22 +166,22 @@ flowchart LR
 
 ---
 
-## 4. Mô tả chi tiết các chức năng
+## 5. Mô tả chi tiết các chức năng
 
-### 4.1. Ba chế độ điều khiển & Cơ chế Reconnect thông minh
+### 5.1. Ba chế độ điều khiển & Cơ chế Reconnect thông minh
 | Mode | Tên | Quyền điều khiển motor | Hành vi Wi-Fi / micro-ROS khi mất kết nối |
 |---:|---|---|---|
 | **1** | `PC SLAM AUTO` | Nhận `/cmd_vel` từ ROS 2 / Web Teleop, khóa tay cầm TX | Tự động reconnect Wi-Fi & micro-ROS Agent ở nền |
 | **2** | `HYBRID PC+TX` | **Ưu tiên cần di chuyển từ TX** (gạt cần đè `/cmd_vel` ngay, thả cần `0.6s` trả về PC). Kênh ga chỉ giới hạn tốc độ lái TX, không làm chậm Nav2 | Vẫn lái bằng TX mượt mà **song song** với việc Core 0 tự reconnect ngầm |
 | **3** | `TX MANUAL` | Lái hoàn toàn bằng tay cầm RC | Nếu đang kết nối vẫn đẩy dữ liệu lên PC vẽ map; nếu mất kết nối thì chuyển `STANDBY`, **không tự reconnect** để lái RC thuần |
 
-### 4.2. An toàn (Failsafe) & Cảnh báo thông minh trên LCD / Web
+### 5.2. An toàn (Failsafe) & Cảnh báo thông minh trên LCD / Web
 - **Failsafe 1.0 giây:** Mất lệnh `/cmd_vel` hoặc mất khung SBUS quá `1.0 s` → tự động phanh dừng 2 bánh.
 - **Phát hiện lỗi Encoder (2 chế độ):** Tự phát hiện cả **ngược dây encoder** (quay ngược lệnh > `0.8s`) lẫn **không có / đứt dây encoder** (cấp PWM ≥ 75 có nguồn 12V nhưng 0 xung > `1.0s`) → tự phanh cả 2 bánh và giữ trạng thái lỗi cho tới khi có xung hợp lệ trở lại.
 - **Cảnh báo ĐỎ + dấu `!` đồng bộ theo chức năng:** Trên cả màn hình TFT 2.8" lẫn trang Web, bất kỳ mô-đun nào không tìm thấy hoặc lỗi (`IMU`, `Encoder`, `YDLIDAR`, `INA219/12V`, `SBUS RX`, `Wi-Fi`, `PC Agent`) sẽ tự động chuyển **cả nhãn trạng thái lẫn toàn bộ thông số phụ thuộc** sang **màu ĐỎ kèm dấu `!`** (ví dụ: không lắp IMU → `!IMU GZ:--.-- AZ:--.- [!]`; đứt encoder → `!V`, `!W`, `!RPM`, `!X/Y/YAW` đều chuyển ĐỎ có `!`; rút LiDAR → ô Radar hiện `!NO LIDAR!`).
 - **Cảnh báo pin yếu (3S):** Khi `≤ 15%` hoặc `< 10.2V`, cảnh báo nhấp nháy trên LCD & publish trạng thái lên `/battery_state` (không tự cắt ngang lúc đang chạy SLAM).
 
-### 4.3. Trang Web Điều khiển, Cấu hình, Captive Portal & Web OTA
+### 5.3. Trang Web Điều khiển, Cấu hình, Captive Portal & Web OTA
 - **Captive Portal tự động (`SLAM_ROBOT_SETUP`):** Nếu không nối được Wi-Fi đã lưu sau `15 giây`, ESP32 tự phát Wi-Fi `SLAM_ROBOT_SETUP` kèm DNS Captive Portal — chọn Wi-Fi này trên điện thoại/PC sẽ **tự bung trang cấu hình** mà không cần gõ `192.168.4.1`.
 - **Web Dashboard (`http://<IP-ESP32>` hoặc `http://slamrobot.local`):**
   - Bàn phím / nút cảm ứng lái xe trực tiếp (`▲ ▼ ◀ ▶ ■` hoặc `W A S D` / mũi tên, thanh trượt tốc độ thẳng & xoay).
@@ -149,13 +189,13 @@ flowchart LR
   - Chỉnh & lưu trực tiếp vào Flash (NVS): Wi-Fi, IP/Port Agent, `Kp/Ki/Kd`, `ticks_per_rev`, `wheel_radius`, `wheel_separation`, dấu đảo motor/encoder, map kênh SBUS.
   - **Web OTA (`.bin`):** Nạp firmware không dây qua trình duyệt (tự phanh motor, tắt LiDAR, tạm dừng micro-ROS trước khi ghi Flash).
 
-### 4.4. Giao tiếp ROS 2 (micro-ROS Topics)
+### 5.4. Giao tiếp ROS 2 (micro-ROS Topics)
 - **ESP32 Publish:** `/scan` (`LaserScan`), `/odom` (`Odometry`, `odom → base_footprint`), `/imu/data_raw` (`Imu`, `imu_link`), `/battery_state` (`BatteryState`), `/robot_status` (`String`).
 - **ESP32 Subscribe:** `/cmd_vel` (`Twist`), `/lidar_enable` (`Bool`), `/reset_odom` (`Bool`), `/set_mode` (`UInt8`), `/ota_enable` (`Bool`).
 
 ---
 
-## 5. Cấu trúc thư mục & Code test từng chức năng
+## 6. Cấu trúc thư mục & Code test từng chức năng
 
 ```text
 .
@@ -164,6 +204,18 @@ flowchart LR
 ├── SPEC.md                    # Bản đặc tả kỹ thuật chốt chức năng hệ thống
 ├── Slam robot ros2.pdf        # Sơ đồ nguyên lý mạch chính ESP32
 ├── RX.pdf                     # Sơ đồ nguyên lý & PCB mạch thu RC STM32 + SBUS
+├── hardware/                  # Toàn bộ file thiết kế phần cứng (Cơ khí 3D + Mạch PCB)
+│   ├── mechanical/
+│   │   ├── design_solidcraft/ # File thiết kế gốc SolidCraft (.sc)
+│   │   ├── step/              # File 3D chuẩn STEP (parts_3d_printed/, components/, full assembly)
+│   │   └── fabrication_stl/   # File gia công in 3D (.stl) sẵn sàng in
+│   └── pcb/
+│       ├── altium_project/    # Project Altium Designer gốc (.PrjPcb, .SchDoc, .PcbDoc, .SchLib, .PcbLib)
+│       └── outputs/           # Báo cáo DRC, Netlist
+├── images/                    # Hình ảnh trực quan dự án
+│   ├── real_robot/            # Ảnh chụp thực tế robot & giao diện Web Dashboard
+│   ├── mechanical_cad/        # Ảnh render 3D cơ khí trong phần mềm CAD
+│   └── pcb/                   # Ảnh render 3D mạch PCB (mặt trên, mặt dưới, phối cảnh)
 ├── slam_robot_firmware/       # Firmware CHÍNH cho ESP32 (PlatformIO + micro-ROS + Web + OTA)
 ├── xeslam_ros2/               # Bộ chạy ROS 2 trên Ubuntu (SLAM tự lưu map + Nav2)
 ├── ros2_urdf/                 # Mô hình cơ khí xeslam.urdf, ekf.yaml, robot_specs_notes.md
@@ -182,7 +234,7 @@ flowchart LR
 
 ---
 
-## 6. Hướng dẫn cài đặt & Chạy từng bước (từ A → Z)
+## 7. Hướng dẫn cài đặt & Chạy từng bước (từ A → Z)
 
 ### Bước 1 — Tải dự án, cài môi trường & Nạp Firmware chính lên ESP32
 1. Clone dự án về máy:
@@ -254,7 +306,7 @@ sudo ufw allow 8888/udp
 
 ---
 
-## 7. Tài liệu tham khảo
+## 8. Tài liệu tham khảo
 
 Dự án tham khảo và sử dụng mã nguồn / tài liệu từ các kho lưu trữ chính sau:
 1. **Driver & cấu hình YDLIDAR trên ROS 2:** [https://github.com/manhbt/ydlidar_ros2_driver](https://github.com/manhbt/ydlidar_ros2_driver)

@@ -1,0 +1,155 @@
+PARTS LIST
+
+AMS1117-3.3V      SOT223          AMS1
+BMS(HW-375_REV_2.0)BMS   (HW-375_REV_2.0)BMS1
+BH-18650-A1BJ035  BAT-3S-DIP      BT1
+10nF              tu 0805         C1
+106               tu 0805         C2
+106               tu 0805         C3
+104               tu 0805         C4
+105               tu 0805         C5
+105               tu 0805         C6
+104               tu 0805         C7
+10uF              tu 0805         C8
+104               tu 0805         C9
+10uF              tu 0805         C10
+104               tu 0805         C11
+104               tu 0805         C12
+1.5nF             tu 0805         C13
+47uF              tu nhom 6.3 (d) C14
+104               tu 0805         C15
+104               tu 0805         C16
+10uF              tu 0805         C17
+47uF              tu nhom 6.3 (d) C18
+104               tu 0805         C19
+104               tu 0805         C20
+ss54              SMA_L4.4-W2.8-LS5.4-R-RDD1
+ESP32 DEVKIT      ESP32 WROOM 32 KITESP1
+Header 2P 2.54    XH2.54M-2       H1
+Header 6P 2.54 Duc ThangXH2.54M-6       H2
+Header 6P 2.54 Duc ThangXH2.54M-6       H3
+INA219            MODUN-INA219    IC1
+JACK DC 5.5       JACK DC 5.5     JACK DC1
+JP 1x9 2.54       JP 1x9 DT       JP1
+JP 2x4 2.54       JP 2x4 DT       JP2
+10uH              CD54-100M       L1
+LED 1206          LED-1206-Green  L2
+si2302_c181087    SOT-23-3_L2.9-W1.3-P1.90-LS2.4-BRQ1
+100K              Tro SMD 0805    R1
+39K               Tro SMD 0805    R2
+1K                Tro SMD 0805    R3
+5K                Tro SMD 0805    R4
+9.1K              Tro SMD 0805    R5
+0.25R             tro smd 2512    R6
+0.25R             tro smd 2512    R7
+9.1K              Tro SMD 0805    R8
+9.1K              Tro SMD 0805    R9
+9.1K              Tro SMD 0805    R10
+9.1K              Tro SMD 0805    R11
+apw7313           ESOP-8_L4.9-W3.9-P1.27-LS6.0-BL-EPU1
+drv8870ddar       HSOP-8_L5.0-W4.0-P1.27-LS6.2-BL-EPU2
+drv8870ddar       HSOP-8_L5.0-W4.0-P1.27-LS6.2-BL-EPU3
+EOS
+NET LIST
+
+NODENAME SDA_INA219       $
+    ESP1      11  IC1        4
+NODENAME SCL_INA219       $
+    ESP1      10  IC1        3
+NODENAME SCK              $
+    ESP1      24  JP1        5
+NODENAME RESET            $
+    ESP1      26  JP1        7
+NODENAME NetR7-1          $
+    R7         1  U3         7
+NODENAME NetR6-1          $
+    R6         1  U2         7
+NODENAME NetR4-1          $
+    R4         1  U1         6
+NODENAME NetR2-1          $
+    R2         1  R5         2  U1         5
+NODENAME NetR1-1          $
+    R1         1  U1         7
+NODENAME NetL2-1          $
+    L2         1  R3         1
+NODENAME NetH3-4          $
+    H3         4  R9         1
+NODENAME NetH3-3          $
+    H3         3  R11        1
+NODENAME NetH2-4          $
+    H2         4  R8         1
+NODENAME NetH2-3          $
+    H2         3  R10        1
+NODENAME NetH1-1          $
+    H1         1  IC1        6
+NODENAME NetC13-1         $
+    C13        1  R4         2
+NODENAME NetC12-1         $
+    C12        1  U1         8
+NODENAME NetC1-2          $
+    C1         2  U1         1
+NODENAME NetC1-1          $
+    C1         1  L1         2  U1         3
+NODENAME NetBMS1-4        $
+    BMS1       4  BT1        3
+NODENAME NetBMS1-3        $
+    BMS1       3  BT1        2  BT1        6
+NODENAME NetBMS1-2        $
+    BMS1       2  BT1        1  BT1        5
+NODENAME NetBMS1-1        $
+    BMS1       1  BT1        4
+NODENAME NetAMS1-2        $
+    AMS1       2  AMS1       4  C10        1  C11        1
+NODENAME MOSI             $
+    ESP1      30  JP1        9
+NODENAME MISO             $
+    ESP1      25  JP1        6
+NODENAME M2_RIGHT         $
+    H2         1  U3         6
+NODENAME M2_LEFT          $
+    H3         1  U2         6
+NODENAME M1_RIGHT         $
+    H2         6  U3         8
+NODENAME M1_LEFT          $
+    H3         6  U2         8
+NODENAME LIDAR_TX         $
+    ESP1      21  JP2        3
+NODENAME LIDAR_RX         $
+    ESP1      22  JP2        2
+NODENAME LIDAR_PWM        $
+    ESP1      20  JP2        8  Q1         1
+NODENAME LIDAR_EN         $
+    ESP1      13  JP2        6
+NODENAME L_MOT            $
+    D1         1  JP2        7  Q1         3
+NODENAME IN2_RIGHT        $
+    ESP1       9  U3         3
+NODENAME IN2_LEFT         $
+    ESP1       7  U2         3
+NODENAME IN1_RIGHT        $
+    ESP1       8  U3         2
+NODENAME IN1_LEFT         $
+    ESP1       6  U2         2
+NODENAME GND              $
+    AMS1       1  BMS1       6  C2         2  C3         2  C4         2  C5         2  C6         2  C7         2  C8         2  C9         2  C10        2  C11        2  C12        2  C13        2  C14        2  C15        2  C16        2  C17        2  C18        2  C19        2  C20        2  ESP1      14  ESP1      17  H2         5  H3         5  IC1        2  JACK DC1   1  JP1        3  JP2        4  JP2        5  L2         2  Q1         2  R5         1  R6         2  R7         2  U1         4  U1         9  U2         1  U2         9  U3         1  U3         9
+NODENAME ENC_B_RIGHT      $
+    ESP1       5  R10        2
+NODENAME ENC_B_LEFT       $
+    ESP1       3  R11        2
+NODENAME ENC_A_RIGHT      $
+    ESP1       4  R8         2
+NODENAME ENC_A_LEFT       $
+    ESP1       2  R9         2
+NODENAME DC               $
+    ESP1      29  JP1        8
+NODENAME CS               $
+    ESP1      23  JP1        4
+NODENAME +12_VIN          $
+    BMS1       5  H1         2  JACK DC1   2
+NODENAME +12              $
+    C2         1  C5         1  C7         1  C14        1  C16        1  C18        1  C20        1  IC1        5  R1         2  U1         2  U2         5  U3         5
+NODENAME +5               $
+    AMS1       3  C3         1  C4         1  C6         1  C8         1  C9         1  C17        1  D1         2  ESP1      15  JP2        1  L1         1  R2         2  R3         2
+NODENAME 3V3              $
+    C15        1  C19        1  H2         2  H3         2  IC1        1  JP1        1  JP1        2  U2         4  U3         4
+EOS
